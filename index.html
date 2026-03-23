@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praćenje Javne Nabave — Concordia Consulting</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#0f1117; --bg2:#171b26; --bg3:#1e2333; --bg4:#252b3b;
+  --border:#2e3447; --border2:#3d4561;
+  --text:#e4e8f5; --text2:#8b93b0; --text3:#5c6480;
+  --amber:#f5a623; --amber2:#c47f0f; --amber-dim:rgba(245,166,35,0.12);
+  --blue:#4a9eff; --blue-dim:rgba(74,158,255,0.12);
+  --green:#3ecf8e; --green-dim:rgba(62,207,142,0.10);
+  --red:#f04040; --red-dim:rgba(240,64,64,0.12);
+  --orange:#ff8c42; --orange-dim:rgba(255,140,66,0.12);
+  --purple:#a78bfa; --purple-dim:rgba(167,139,250,0.12);
+  --teal:#2dd4bf; --teal-dim:rgba(45,212,191,0.12);
+  --row-hover:rgba(255,255,255,0.025);
+  --radius:6px; --radius2:10px;
+}
+body { font-family:'IBM Plex Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:14px; line-height:1.5; }
+
+.topbar { background:var(--bg2); border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; gap:16px; position:sticky; top:0; z-index:100; }
+.topbar-logo { display:flex; align-items:center; gap:10px; margin-right:8px; }
+.topbar-logo .icon { width:28px; height:28px; background:var(--amber); border-radius:6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.topbar-logo span { font-size:13px; font-weight:600; letter-spacing:.04em; color:var(--text); white-space:nowrap; }
+.topbar-logo small { display:block; font-size:10px; font-weight:400; color:var(--text3); letter-spacing:.02em; line-height:1; margin-top:1px; }
+.topbar-divider { width:1px; height:28px; background:var(--border); margin:0 4px; }
+.topbar-search { flex:1; max-width:320px; position:relative; }
+.topbar-search input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius); padding:7px 12px 7px 32px; color:var(--text); font-family:inherit; font-size:13px; outline:none; transition:border-color .15s; }
+.topbar-search input:focus { border-color:var(--amber2); }
+.topbar-search input::placeholder { color:var(--text3); }
+.topbar-search .si { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--text3); pointer-events:none; }
+.topbar-right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+
+.stats-bar { display:flex; gap:12px; padding:16px 24px; border-bottom:1px solid var(--border); overflow-x:auto; }
+.stat-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius2); padding:12px 18px; flex:1; min-width:130px; }
+.stat-label { font-size:11px; color:var(--text3); letter-spacing:.06em; text-transform:uppercase; margin-bottom:4px; }
+.stat-value { font-size:22px; font-weight:600; font-family:'IBM Plex Mono',monospace; color:var(--text); }
+.stat-value.amber { color:var(--amber); } .stat-value.green { color:var(--green); } .stat-value.red { color:var(--red); }
+.stat-sub { font-size:11px; color:var(--text3); margin-top:2px; }
+
+.toolbar { padding:12px 24px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.filter-group { display:flex; gap:6px; flex-wrap:wrap; }
+.filter-btn { padding:5px 12px; border-radius:20px; border:1px solid var(--border2); background:transparent; color:var(--text2); font-family:'IBM Plex Sans',sans-serif; font-size:12px; cursor:pointer; transition:all .15s; white-space:nowrap; }
+.filter-btn:hover { border-color:var(--amber2); color:var(--amber); }
+.filter-btn.active { background:var(--amber-dim); border-color:var(--amber); color:var(--amber); font-weight:500; }
+.spacer { flex:1; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:var(--radius); border:1px solid var(--border2); background:transparent; color:var(--text2); font-family:'IBM Plex Sans',sans-serif; font-size:12px; font-weight:500; cursor:pointer; transition:all .15s; white-space:nowrap; }
+.btn:hover { border-color:var(--text3); color:var(--text); }
+.btn.primary { background:var(--amber); border-color:var(--amber); color:#0f1117; font-weight:600; }
+.btn.primary:hover { background:#e59a1a; border-color:#e59a1a; }
+.btn.secondary { border-color:var(--teal-dim); color:var(--teal); }
+.btn.secondary:hover { background:var(--teal-dim); border-color:var(--teal); }
+
+.table-wrap { padding:0 24px 24px; overflow-x:auto; }
+table { width:100%; border-collapse:collapse; border:1px solid var(--border); border-radius:var(--radius2); overflow:hidden; min-width:1100px; }
+thead { background:var(--bg3); }
+thead th { padding:10px 12px; font-size:11px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--text2); text-align:left; white-space:nowrap; border-bottom:1px solid var(--border); user-select:none; cursor:pointer; transition:color .15s; }
+thead th:hover { color:var(--amber); }
+thead th.sorted { color:var(--amber); }
+thead th .si { margin-left:4px; opacity:.7; }
+thead th.custom-th { cursor:default; position:relative; }
+thead th.custom-th:hover { color:var(--text2); }
+thead th .col-actions { display:none; gap:3px; margin-left:6px; }
+thead th.custom-th:hover .col-actions { display:inline-flex; }
+tbody tr { border-bottom:1px solid var(--border); transition:background .1s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:var(--row-hover); }
+td { padding:9px 12px; vertical-align:middle; font-size:13px; }
+td.mono { font-family:'IBM Plex Mono',monospace; font-size:12px; }
+
+.editable { cursor:pointer; border-radius:4px; transition:background .1s; min-height:28px; display:flex; align-items:center; }
+.editable:hover { background:rgba(255,255,255,0.05); }
+.editable input, .editable select { background:var(--bg4); border:1px solid var(--amber2); border-radius:4px; color:var(--text); font-family:inherit; font-size:13px; padding:4px 8px; outline:none; width:100%; min-width:80px; }
+
+.deadline { font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:500; display:inline-flex; align-items:center; gap:6px; padding:3px 8px; border-radius:4px; }
+.deadline.ok { background:var(--green-dim); color:var(--green); }
+.deadline.soon { background:var(--orange-dim); color:var(--orange); }
+.deadline.overdue { background:var(--red-dim); color:var(--red); }
+.deadline.none { color:var(--text3); }
+
+.link-chip { display:inline-flex; align-items:center; gap:5px; font-size:12px; text-decoration:none; padding:3px 8px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; transition:all .15s; }
+.link-chip.drive { color:var(--blue); border:1px solid var(--blue-dim); background:var(--blue-dim); }
+.link-chip.drive:hover { border-color:var(--blue); }
+.link-chip.eojn { color:var(--teal); border:1px solid var(--teal-dim); background:var(--teal-dim); }
+.link-chip.eojn:hover { border-color:var(--teal); }
+.no-link { background:none; border:none; cursor:pointer; color:var(--text3); font-size:12px; font-style:italic; font-family:inherit; }
+
+.badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; letter-spacing:.04em; white-space:nowrap; }
+.status { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:500; }
+.status-priprema { background:var(--bg4); color:var(--text3); border:1px solid var(--border2); }
+.status-objavljeno { background:var(--blue-dim); color:var(--blue); border:1px solid rgba(74,158,255,0.2); }
+.status-utijeku { background:var(--amber-dim); color:var(--amber); border:1px solid rgba(245,166,35,0.2); }
+.status-evaluacija { background:var(--purple-dim); color:var(--purple); border:1px solid rgba(167,139,250,0.2); }
+.status-zavrseno { background:var(--green-dim); color:var(--green); border:1px solid rgba(62,207,142,0.2); }
+.status-ponisteno { background:var(--red-dim); color:var(--red); border:1px solid rgba(240,64,64,0.2); }
+
+.actions { display:flex; gap:4px; align-items:center; opacity:0; transition:opacity .15s; }
+tr:hover .actions { opacity:1; }
+.act-btn { width:26px; height:26px; border-radius:4px; border:1px solid transparent; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; color:var(--text3); padding:0; }
+.act-btn:hover { background:var(--bg4); border-color:var(--border2); color:var(--text); }
+.act-btn.del:hover { background:var(--red-dim); border-color:rgba(240,64,64,0.3); color:var(--red); }
+.col-act-btn { width:18px; height:18px; border-radius:3px; border:1px solid transparent; background:transparent; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:all .15s; color:var(--text3); padding:0; font-size:10px; }
+.col-act-btn:hover { background:var(--bg4); color:var(--text); }
+.col-act-btn.del:hover { color:var(--red); }
+
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:200; align-items:center; justify-content:center; padding:24px; }
+.modal-overlay.active { display:flex; }
+.modal { background:var(--bg2); border:1px solid var(--border2); border-radius:var(--radius2); width:100%; max-width:640px; max-height:90vh; overflow-y:auto; }
+.modal.wide { max-width:500px; }
+.modal-header { padding:20px 24px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-header h2 { font-size:16px; font-weight:600; color:var(--text); }
+.modal-body { padding:20px 24px; display:grid; gap:14px; }
+.modal-footer { padding:16px 24px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:10px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-group { display:flex; flex-direction:column; gap:5px; }
+.form-group.full { grid-column:1/-1; }
+.form-group label { font-size:11px; color:var(--text3); letter-spacing:.05em; text-transform:uppercase; font-weight:500; }
+.form-group input, .form-group select, .form-group textarea { background:var(--bg3); border:1px solid var(--border2); border-radius:var(--radius); color:var(--text); font-family:'IBM Plex Sans',sans-serif; font-size:13px; padding:8px 10px; outline:none; transition:border-color .15s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--amber); }
+.form-group input::placeholder, .form-group textarea::placeholder { color:var(--text3); }
+.form-group textarea { resize:vertical; min-height:60px; }
+.form-group .hint { font-size:11px; color:var(--text3); }
+.section-divider { font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); border-top:1px solid var(--border); padding-top:14px; margin-top:2px; }
+
+.col-list { display:flex; flex-direction:column; gap:8px; }
+.col-item { display:flex; align-items:center; gap:10px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px; }
+.col-item-info { flex:1; }
+.col-item-name { font-size:13px; font-weight:500; color:var(--text); }
+.col-item-type { font-size:11px; color:var(--text3); margin-top:2px; }
+.col-item-del { background:none; border:none; cursor:pointer; color:var(--text3); padding:4px; border-radius:4px; transition:all .15s; display:flex; align-items:center; }
+.col-item-del:hover { background:var(--red-dim); color:var(--red); }
+.col-item-toggle { background:none; border:none; cursor:pointer; color:var(--text3); padding:4px; border-radius:4px; transition:all .15s; display:flex; align-items:center; }
+.col-item-toggle:hover { background:var(--bg4); color:var(--text); }
+.col-item-toggle.active { color:var(--green); }
+.col-item.hidden-col { opacity:.5; }
+.col-item.hidden-col .col-item-name { text-decoration:line-through; }
+.col-item-btns { display:flex; gap:2px; align-items:center; }
+.col-section-label { font-size:10px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--text3); padding:8px 0 4px; }
+.add-col-form { background:var(--bg3); border:1px dashed var(--border2); border-radius:var(--radius); padding:14px; display:flex; gap:10px; align-items:flex-end; }
+.add-col-form .form-group { flex:1; gap:4px; }
+.add-col-form .form-group label { font-size:10px; }
+.add-col-form .form-group input, .add-col-form .form-group select { padding:6px 8px; font-size:12px; }
+
+.empty-state { text-align:center; padding:60px 24px; color:var(--text3); }
+.empty-state svg { margin-bottom:12px; opacity:.4; }
+.empty-cols { text-align:center; padding:24px; color:var(--text3); font-size:13px; }
+
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:3px; }
+
+.toast { position:fixed; bottom:24px; right:24px; background:var(--bg3); border:1px solid var(--border2); border-radius:var(--radius); padding:10px 16px; font-size:13px; color:var(--text); z-index:300; transform:translateY(60px); opacity:0; transition:all .2s; pointer-events:none; }
+.toast.show { transform:translateY(0); opacity:1; }
+.toast.success { border-left:3px solid var(--green); }
+.toast.error { border-left:3px solid var(--red); }
+
+/* CALENDAR */
+.cal-overlay { display:none; position:fixed; inset:0; z-index:500; }
+.cal-overlay.active { display:block; }
+.cal-popup { position:fixed; z-index:501; background:var(--bg2); border:1px solid var(--border2); border-radius:var(--radius2); box-shadow:0 8px 32px rgba(0,0,0,.5); width:280px; user-select:none; }
+.cal-header { display:flex; align-items:center; padding:12px 14px 10px; gap:4px; border-bottom:1px solid var(--border); }
+.cal-nav { background:none; border:none; color:var(--text2); cursor:pointer; border-radius:4px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; transition:all .15s; font-size:14px; }
+.cal-nav:hover { background:var(--bg4); color:var(--text); }
+.cal-title { flex:1; text-align:center; font-size:13px; font-weight:600; color:var(--text); }
+.cal-grid { padding:10px 12px 8px; }
+.cal-dow { display:grid; grid-template-columns:repeat(7,1fr); margin-bottom:4px; }
+.cal-dow span { text-align:center; font-size:10px; font-weight:600; letter-spacing:.05em; color:var(--text3); padding:3px 0; }
+.cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+.cal-day { position:relative; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:12px; border-radius:4px; cursor:pointer; border:none; background:none; color:var(--text2); transition:all .12s; }
+.cal-day:hover { background:var(--bg4); color:var(--text); }
+.cal-day.other-month { color:var(--text3); }
+.cal-day.today { color:var(--amber); font-weight:600; }
+.cal-day.today::after { content:''; position:absolute; bottom:2px; left:50%; transform:translateX(-50%); width:3px; height:3px; border-radius:50%; background:var(--amber); }
+.cal-day.selected { background:var(--amber); color:#0f1117; font-weight:700; }
+.cal-day.selected:hover { background:var(--amber2); }
+.cal-time { display:flex; align-items:center; gap:8px; padding:10px 14px; border-top:1px solid var(--border); }
+.cal-time label { font-size:11px; color:var(--text3); letter-spacing:.05em; text-transform:uppercase; font-weight:500; flex-shrink:0; }
+.cal-time-inputs { display:flex; align-items:center; gap:4px; flex:1; }
+.cal-time input[type=number] { width:48px; background:var(--bg3); border:1px solid var(--border2); border-radius:4px; color:var(--text); font-family:'IBM Plex Mono',monospace; font-size:13px; padding:5px 6px; text-align:center; outline:none; -moz-appearance:textfield; }
+.cal-time input[type=number]::-webkit-outer-spin-button, .cal-time input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; }
+.cal-time input[type=number]:focus { border-color:var(--amber); }
+.cal-time .sep { color:var(--text3); font-weight:600; font-size:14px; }
+.cal-footer { display:flex; gap:8px; padding:10px 12px 12px; border-top:1px solid var(--border); }
+.cal-footer button { flex:1; padding:6px; font-size:12px; font-family:'IBM Plex Sans',sans-serif; font-weight:500; border-radius:5px; cursor:pointer; transition:all .15s; }
+.cal-btn-today { background:none; border:1px solid var(--border2); color:var(--text2); }
+.cal-btn-today:hover { border-color:var(--text3); color:var(--text); }
+.cal-btn-clear { background:none; border:1px solid var(--border2); color:var(--text2); }
+.cal-btn-clear:hover { border-color:var(--red); color:var(--red); }
+.cal-btn-ok { background:var(--amber); border:1px solid var(--amber); color:#0f1117; font-weight:700; }
+.cal-btn-ok:hover { background:var(--amber2); border-color:var(--amber2); }
+
+/* DRAG & DROP */
+thead th[draggable] { cursor:grab; }
+thead th[draggable]:active { cursor:grabbing; }
+thead th.dragging { opacity:.4; background:var(--bg4); }
+thead th.drag-over { background:var(--amber-dim); border-left:2px solid var(--amber); color:var(--amber); }
+thead th .drag-handle { display:inline-block; margin-right:5px; opacity:.3; font-size:10px; letter-spacing:-1px; vertical-align:middle; pointer-events:none; }
+thead th:hover .drag-handle { opacity:.6; }
+
+/* CONFIRM */
+.confirm-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:400; align-items:center; justify-content:center; }
+.confirm-overlay.active { display:flex; }
+.confirm-box { background:var(--bg2); border:1px solid var(--border2); border-radius:var(--radius2); padding:24px; max-width:340px; width:90%; }
+.confirm-box p { font-size:14px; color:var(--text); margin-bottom:6px; font-weight:500; }
+.confirm-box small { font-size:12px; color:var(--text3); display:block; margin-bottom:20px; }
+.confirm-box .confirm-btns { display:flex; gap:10px; justify-content:flex-end; }
+.btn.confirm-del { background:var(--red); border-color:var(--red); color:#fff; font-weight:600; }
+.btn.confirm-del:hover { background:#c93333; border-color:#c93333; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo">
+    <div class="icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 13L5 7l3 4 2-3 4 5" stroke="#0f1117" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="1" y="1" width="14" height="14" rx="2" stroke="#0f1117" stroke-width="1.4" fill="none"/></svg></div>
+    <div><span>Praćenje Nabave</span><small>Concordia Consulting d.o.o.</small></div>
+  </div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-search">
+    <svg class="si" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Pretraži postupke, naručitelje, evi. broj…">
+  </div>
+  <div class="topbar-right">
+    <button class="btn secondary" onclick="openColsModal()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      Upravljanje stupcima
+    </button>
+    <button class="btn" onclick="exportCSV()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Izvoz CSV
+    </button>
+    <button class="btn primary" onclick="openAddModal()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Novi postupak
+    </button>
+  </div>
+</header>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="toolbar">
+  <span style="font-size:11px;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;font-weight:500;margin-right:4px">Status:</span>
+  <div class="filter-group">
+    <button class="filter-btn active" onclick="setFilter('all',this)">Sve</button>
+    <button class="filter-btn" onclick="setFilter('Priprema',this)">Priprema</button>
+    <button class="filter-btn" onclick="setFilter('Objavljeno',this)">Objavljeno</button>
+    <button class="filter-btn" onclick="setFilter('U tijeku',this)">U tijeku</button>
+    <button class="filter-btn" onclick="setFilter('Evaluacija',this)">Evaluacija</button>
+    <button class="filter-btn" onclick="setFilter('Završeno',this)">Završeno</button>
+    <button class="filter-btn" onclick="setFilter('Poništeno',this)">Poništeno</button>
+  </div>
+  <div class="spacer"></div>
+  <span id="recordCount" style="font-size:12px;color:var(--text3)"></span>
+</div>
+
+<div class="table-wrap">
+  <table id="mainTable">
+    <thead id="tableHead"></thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Novi postupak</h2>
+      <button class="act-btn" onclick="closeModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group full">
+        <label>Naručitelj</label>
+        <input type="text" id="f-naručitelj" placeholder="npr. Grad Zagreb, OŠ Pavao Belas…">
+      </div>
+      <div class="form-group full">
+        <label>Naziv postupka</label>
+        <textarea id="f-naziv" rows="2" placeholder="Puni naziv predmeta nabave…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Evi. broj</label>
+          <input type="text" id="f-eviBroj" placeholder="npr. MV-02/2025">
+        </div>
+        <div class="form-group">
+          <label>Vrsta postupka</label>
+          <select id="f-vrsta">
+            <option value="">— Odaberi —</option>
+            <option value="OP">OP — Otvoreni postupak</option>
+            <option value="JN">JN — Jednostavna nabava</option>
+            <option value="OGP">OGP — Ograničeni postupak</option>
+            <option value="PPBPO">PPBPO — Pregovarački bez preth. objave</option>
+            <option value="OS">OS — Okvirni sporazum</option>
+            <option value="ND">ND — Natjecajni dijalog</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Procijenjena vrijednost</label>
+          <input type="text" id="f-vrijednost" placeholder="1.582.995,08 €" autocomplete="off" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label>Rok dostave ponuda</label>
+          <div onclick="openCal('modal')" style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;" id="f-rok-trigger">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="f-rok-display" style="font-size:13px;color:var(--text3);font-style:italic">Odaberi datum i vrijeme…</span>
+          </div>
+          <input type="hidden" id="f-rok">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
+            <option value="Priprema">Priprema</option>
+            <option value="Objavljeno">Objavljeno</option>
+            <option value="U tijeku">U tijeku</option>
+            <option value="Evaluacija">Evaluacija</option>
+            <option value="Završeno">Završeno</option>
+            <option value="Poništeno">Poništeno</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nadležna osoba</label>
+          <input type="text" id="f-osoba" placeholder="Ime i prezime">
+        </div>
+      </div>
+      <div class="section-divider">Poveznice</div>
+      <div class="form-group full">
+        <label>Link na EOJN tender</label>
+        <input type="url" id="f-eojnLink" placeholder="https://eojn.hr/en/tender/...">
+        <span class="hint">URL objave na Elektroničkom oglasniku javne nabave RH</span>
+      </div>
+      <div class="form-group full">
+        <label>Link na Google Drive dokumentaciju</label>
+        <input type="url" id="f-driveLink" placeholder="https://drive.google.com/drive/folders/…">
+        <span class="hint">URL mape ili dokumenta na Google Driveu</span>
+      </div>
+      <div class="form-group full">
+        <label>Napomena</label>
+        <textarea id="f-napomena" rows="2" placeholder="Interna napomena, posebni uvjeti…"></textarea>
+      </div>
+      <div id="customFieldsContainer"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Odustani</button>
+      <button class="btn primary" onclick="saveRecord()">Spremi</button>
+    </div>
+  </div>
+</div>
+
+<!-- COLUMNS MODAL -->
+<div class="modal-overlay" id="colsModalOverlay">
+  <div class="modal wide">
+    <div class="modal-header">
+      <h2>Upravljanje stupcima</h2>
+      <button class="act-btn" onclick="closeColsModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:4px">Upravljaj vidljivošću svih stupaca. Oko = prikaži/sakrij. Koš = trajno obriši (samo prilagođeni).</p>
+      <div class="col-list" id="colList"></div>
+      <div class="add-col-form">
+        <div class="form-group">
+          <label>Naziv stupca</label>
+          <input type="text" id="nc-label" placeholder="npr. CPV kod, Rok ugovora…">
+        </div>
+        <div class="form-group" style="max-width:140px">
+          <label>Tip podatka</label>
+          <select id="nc-type">
+            <option value="text">Tekst</option>
+            <option value="number">Broj</option>
+            <option value="date">Datum</option>
+            <option value="url">URL link</option>
+          </select>
+        </div>
+        <button class="btn primary" onclick="addCustomCol()" style="flex-shrink:0">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Dodaj
+        </button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn primary" onclick="closeColsModal()">Gotovo</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div class="cal-overlay" id="calOverlay"></div>
+<div class="cal-popup" id="calPopup" style="display:none">
+  <div class="cal-header">
+    <button class="cal-nav" id="calPrevYear">«</button>
+    <button class="cal-nav" id="calPrev">‹</button>
+    <div class="cal-title" id="calTitle"></div>
+    <button class="cal-nav" id="calNext">›</button>
+    <button class="cal-nav" id="calNextYear">»</button>
+  </div>
+  <div class="cal-grid">
+    <div class="cal-dow"><span>Po</span><span>Ut</span><span>Sr</span><span>Če</span><span>Pe</span><span>Su</span><span>Ne</span></div>
+    <div class="cal-days" id="calDays"></div>
+  </div>
+  <div class="cal-time">
+    <label>Vrijeme</label>
+    <div class="cal-time-inputs">
+      <input type="number" id="calHour" min="0" max="23" value="12">
+      <span class="sep">:</span>
+      <input type="number" id="calMin" min="0" max="59" value="00">
+    </div>
+  </div>
+  <div class="cal-footer">
+    <button class="cal-btn-today" onclick="calSetToday()">Danas</button>
+    <button class="cal-btn-clear" onclick="calClear()">Očisti</button>
+    <button class="cal-btn-ok" onclick="calConfirm()">Potvrdi</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <p id="confirmMsg">Brisanje zapisa</p>
+    <small id="confirmSub">Ova radnja se ne može poništiti.</small>
+    <div class="confirm-btns">
+      <button class="btn" onclick="closeConfirm()">Odustani</button>
+      <button class="btn confirm-del" id="confirmOkBtn">Izbriši</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY='concordia_nabava_v2', COLS_KEY='concordia_nabava_cols_v2', ORDER_KEY='concordia_nabava_order_v2', HIDDEN_KEY='concordia_nabava_hidden_v2';
+let data=[], customCols=[], colOrder=[], hiddenCols=new Set();
+let editingId=null, sortCol='rok', sortDir=1, filterStatus='all', searchTerm='', dragSrcIdx=null;
+
+const FIXED_COLS={
+  naručitelj:{label:'Naručitelj',sortKey:'naručitelj',align:'left'},
+  naziv:{label:'Naziv postupka',sortKey:'naziv',align:'left'},
+  eviBroj:{label:'Evi. broj',sortKey:'eviBroj',align:'left',mono:true},
+  vrijednost:{label:'Proc. vrijednost (EUR)',sortKey:'vrijednost',align:'right'},
+  rok:{label:'Rok dostave',sortKey:'rok',align:'left'},
+  status:{label:'Status',sortKey:'status',align:'left'},
+  eojnLink:{label:'EOJN',sortKey:null,align:'left'},
+  driveLink:{label:'Drive',sortKey:null,align:'left'},
+};
+const DEFAULT_ORDER=['naručitelj','naziv','eviBroj','vrijednost','rok','status','eojnLink','driveLink'];
+
+function loadData(){
+  try{const r=localStorage.getItem(STORAGE_KEY);if(r)data=JSON.parse(r);}catch(e){}
+  try{const r=localStorage.getItem(COLS_KEY);if(r)customCols=JSON.parse(r);}catch(e){}
+  if(!data.length)data=sampleData();
+}
+function loadColOrder(){
+  const allIds=[...DEFAULT_ORDER,...customCols.map(c=>c.id)];
+  try{
+    const raw=localStorage.getItem(ORDER_KEY);
+    if(raw){
+      const saved=JSON.parse(raw);
+      const valid=saved.filter(id=>allIds.includes(id)&&id!=='vrsta');
+      const missing=allIds.filter(id=>!valid.includes(id));
+      colOrder=[...valid,...missing]; return;
+    }
+  }catch(e){}
+  colOrder=[...allIds];
+}
+function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch(e){}}
+function saveCols(){try{localStorage.setItem(COLS_KEY,JSON.stringify(customCols));}catch(e){}}
+function saveColOrder(){try{localStorage.setItem(ORDER_KEY,JSON.stringify(colOrder));}catch(e){}}
+function saveHiddenCols(){try{localStorage.setItem(HIDDEN_KEY,JSON.stringify([...hiddenCols]));}catch(e){}}
+function loadHiddenCols(){try{const r=localStorage.getItem(HIDDEN_KEY);if(r)hiddenCols=new Set(JSON.parse(r));}catch(e){}}
+function uid(){return '_'+Math.random().toString(36).slice(2,10);}
+
+function sampleData(){return[
+  {id:uid(),naručitelj:'OŠ Pavao Belas',naziv:'Rekonstrukcija i dogradnja školske zgrade',eviBroj:'OŠ-PB-01/2025',vrsta:'OP',vrijednost:1850000,rok:'2025-04-15T12:00',status:'Objavljeno',osoba:'B. Kolar',eojnLink:'https://eojn.hr',driveLink:'',napomena:'559 stavki troškovnika'},
+  {id:uid(),naručitelj:'Grad Zagreb',naziv:'Opskrba uredskim materijalom 2025.',eviBroj:'GZ-UM-12/2025',vrsta:'JN',vrijednost:48000,rok:'2025-03-28T10:00',status:'U tijeku',osoba:'B. Kolar',eojnLink:'',driveLink:'',napomena:''},
+  {id:uid(),naručitelj:'MUP RH — Ravnateljstvo',naziv:'Izgradnja skladišnog objekta — turnkey',eviBroj:'MUP-SK-03/2025',vrsta:'OP',vrijednost:3450000,rok:'2025-05-20T09:00',status:'Priprema',osoba:'B. Kolar',eojnLink:'',driveLink:'',napomena:'Kompleksan predmet'},
+  {id:uid(),naručitelj:'OŠ Rude',naziv:'Električne instalacije — rekonstrukcija',eviBroj:'OŠR-EL-02/2025',vrsta:'JN',vrijednost:185000,rok:'2025-03-22T12:00',status:'Evaluacija',osoba:'B. Kolar',eojnLink:'https://eojn.hr',driveLink:'',napomena:'Pregovaranje u tijeku'}
+];}
+
+function getFiltered(){
+  return data.filter(r=>{
+    const ms=filterStatus==='all'||r.status===filterStatus;
+    const q=searchTerm.toLowerCase();
+    const mq=!q||[r.naručitelj,r.naziv,r.eviBroj,r.osoba,r.napomena,...customCols.map(c=>String(r[c.id]||''))].some(f=>(f||'').toLowerCase().includes(q));
+    return ms&&mq;
+  }).sort((a,b)=>{
+    let va=a[sortCol]||'',vb=b[sortCol]||'';
+    if(sortCol==='vrijednost'){va=+va;vb=+vb;}
+    return va<vb?-sortDir:va>vb?sortDir:0;
+  });
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function deadlineClass(rok){if(!rok)return'none';const d=(new Date(rok)-Date.now())/86400000;return d<0?'overdue':d<=7?'soon':'ok';}
+function formatDate(dt,withTime){
+  if(!dt)return'—';const d=new Date(dt);
+  const base=d.toLocaleDateString('hr-HR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  return withTime?base+' '+d.toLocaleTimeString('hr-HR',{hour:'2-digit',minute:'2-digit'}):base;
+}
+function formatVal(v){if(!v&&v!==0)return'—';return Number(v).toLocaleString('hr-HR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+function parseHRVal(s){if(!s&&s!==0)return 0;const c=String(s).replace(/€/g,'').replace(/\s/g,'').replace(/\./g,'').replace(/,/g,'.');return parseFloat(c)||0;}
+function statusClass(s){return({'Priprema':'status-priprema','Objavljeno':'status-objavljeno','U tijeku':'status-utijeku','Evaluacija':'status-evaluacija','Završeno':'status-zavrseno','Poništeno':'status-ponisteno'})[s]||'status-priprema';}
+function typeLabel(t){return({text:'Tekst',number:'Broj',date:'Datum',url:'URL link'})[t]||t;}
+
+function visibleCols(){return colOrder.filter(id=>!hiddenCols.has(id));}
+
+function initDragDrop(){
+  document.querySelectorAll('#tableHead th[draggable="true"]').forEach(th=>{
+    th.addEventListener('dragstart',e=>{dragSrcIdx=+th.dataset.ci;th.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragSrcIdx);});
+    th.addEventListener('dragend',()=>document.querySelectorAll('#tableHead th').forEach(t=>t.classList.remove('drag-over','dragging')));
+    th.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('#tableHead th').forEach(t=>t.classList.remove('drag-over'));th.classList.add('drag-over');});
+    th.addEventListener('dragleave',()=>th.classList.remove('drag-over'));
+    th.addEventListener('drop',e=>{
+      e.preventDefault();const dropIdx=+th.dataset.ci;
+      if(dragSrcIdx===null||dragSrcIdx===dropIdx)return;
+      const moved=colOrder.splice(dragSrcIdx,1)[0];colOrder.splice(dropIdx,0,moved);
+      saveColOrder();renderTable();toast('Redoslijed ažuriran ✓','success');dragSrcIdx=null;
+    });
+  });
+}
+
+function renderHeader(){
+  const ths=visibleCols().map((colId,ci)=>{
+    const fd=FIXED_COLS[colId],cd=customCols.find(c=>c.id===colId);
+    if(!fd&&!cd)return'';
+    const label=fd?fd.label:cd.label;
+    const sortKey=fd?fd.sortKey:null;
+    const align=(fd&&fd.align==='right')?'text-align:right;':'';
+    const sc=sortKey?`onclick="sortBy('${sortKey}')"`:'';
+    const si=sortKey?`<span class="si" id="sort-${sortKey}"></span>`:'';
+    const del=cd?`<span class="col-actions"><button class="col-act-btn del" onclick="deleteCustomCol('${colId}',event)" title="Ukloni">✕</button></span>`:'';
+    return`<th draggable="true" data-ci="${ci}" data-colid="${colId}" ${sc} style="${align}" class="${cd?'custom-th':''}" title="Povuci za premještanje"><span class="drag-handle">⠿</span>${label}${si}${del}</th>`;
+  }).join('');
+  document.getElementById('tableHead').innerHTML=`<tr><th style="width:36px;cursor:default">#</th>${ths}<th style="cursor:default;width:80px"></th></tr>`;
+  initDragDrop();
+}
+
+function renderCell(r,colId){
+  const dIco={ok:'●',soon:'◆',overdue:'▲',none:''};
+  switch(colId){
+    case'naručitelj':return`<td style="font-weight:500;max-width:160px"><div class="editable" onclick="startInlineEdit(event,'${r.id}','naručitelj')">${esc(r.naručitelj||'—')}</div></td>`;
+    case'naziv':return`<td style="max-width:220px"><div class="editable" onclick="startInlineEdit(event,'${r.id}','naziv')" style="font-size:12px;color:var(--text2)">${esc(r.naziv||'—')}</div></td>`;
+    case'eviBroj':return`<td class="mono"><div class="editable" onclick="startInlineEdit(event,'${r.id}','eviBroj')">${esc(r.eviBroj||'—')}</div></td>`;
+    case'vrijednost':return`<td style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px"><div class="editable" onclick="startInlineEdit(event,'${r.id}','vrijednost')">${formatVal(r.vrijednost)}</div></td>`;
+    case'rok':{const dc=deadlineClass(r.rok);return`<td><div class="editable" onclick="startInlineEdit(event,'${r.id}','rok')">${r.rok?`<span class="deadline ${dc}">${dIco[dc]||''} ${formatDate(r.rok,true)}</span>`:'<span class="deadline none">—</span>'}</div></td>`;}
+    case'status':return`<td><span class="status ${statusClass(r.status)}">${r.status||'—'}</span></td>`;
+    case'eojnLink':return`<td style="max-width:130px">${r.eojnLink?`<a href="${esc(r.eojnLink)}" class="link-chip eojn" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>EOJN</a>`:`<button class="no-link" onclick="openEditModal('${r.id}')">+ Dodaj</button>`}</td>`;
+    case'driveLink':return`<td style="max-width:130px">${r.driveLink?`<a href="${esc(r.driveLink)}" class="link-chip drive" target="_blank" rel="noopener"><svg width="11" height="11" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0-1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>Drive</a>`:`<button class="no-link" onclick="openEditModal('${r.id}')">+ Dodaj</button>`}</td>`;
+    default:{
+      const cd=customCols.find(c=>c.id===colId);if(!cd)return'<td></td>';
+      const v=r[colId]||'';let display;
+      if(cd.type==='url'&&v)display=`<a href="${esc(v)}" class="link-chip" style="color:var(--purple);border-color:var(--purple-dim);background:var(--purple-dim);" target="_blank" rel="noopener">Link</a>`;
+      else if(cd.type==='number'&&v)display=`<span style="font-family:'IBM Plex Mono',monospace;font-size:12px">${esc(v)}</span>`;
+      else if(cd.type==='date'&&v)display=`<span style="font-family:'IBM Plex Mono',monospace;font-size:12px">${formatDate(v)}</span>`;
+      else display=`<span style="font-size:12px;color:${v?'var(--text2)':'var(--text3)'}">${v?esc(v):'—'}</span>`;
+      return`<td><div class="editable" onclick="startCustomInlineEdit(event,'${r.id}','${colId}','${cd.type}')">${display}</div></td>`;
+    }
+  }
+}
+
+function renderTable(){
+  renderHeader();
+  const rows=getFiltered();
+  const tbody=document.getElementById('tableBody');
+  document.getElementById('recordCount').textContent=rows.length+' zapisa';
+  if(!rows.length){
+    tbody.innerHTML=`<tr><td colspan="${visibleCols().length+2}"><div class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>Nema pronađenih zapisa</p></div></td></tr>`;
+    renderStats([]);return;
+  }
+  tbody.innerHTML=rows.map((r,i)=>`<tr data-id="${r.id}">
+    <td style="color:var(--text3);font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:center">${i+1}</td>
+    ${visibleCols().map(colId=>renderCell(r,colId)).join('')}
+    <td style="width:80px"><div class="actions">
+      <button class="act-btn" onclick="openEditModal('${r.id}')" title="Uredi"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+      <button class="act-btn" onclick="duplicateRecord('${r.id}')" title="Dupliciraj"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      <button class="act-btn del" onclick="deleteRecord('${r.id}')" title="Izbriši"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+    </div></td>
+  </tr>`).join('');
+  renderStats(rows);updateSortIndicators();
+}
+
+function renderStats(rows){
+  const total=rows.length,totalVal=rows.reduce((s,r)=>s+(parseFloat(r.vrijednost)||0),0),now=Date.now();
+  const upcoming=rows.filter(r=>r.rok&&new Date(r.rok)>now&&(new Date(r.rok)-now)/86400000<=14).length;
+  const overdue=rows.filter(r=>r.rok&&new Date(r.rok)<now&&r.status!=='Završeno'&&r.status!=='Poništeno').length;
+  const active=rows.filter(r=>['Priprema','Objavljeno','U tijeku','Evaluacija'].includes(r.status)).length;
+  document.getElementById('statsBar').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Ukupno postupaka</div><div class="stat-value">${total}</div><div class="stat-sub">filtriranih zapisa</div></div>
+    <div class="stat-card"><div class="stat-label">Proc. vrijednost</div><div class="stat-value amber">${totalVal>=1e6?(totalVal/1e6).toFixed(2)+'M':(totalVal/1e3).toFixed(0)+'K'}</div><div class="stat-sub">EUR (bez PDV-a)</div></div>
+    <div class="stat-card"><div class="stat-label">Aktivni</div><div class="stat-value green">${active}</div><div class="stat-sub">u fazi obrade</div></div>
+    <div class="stat-card"><div class="stat-label">Rok ≤ 14 dana</div><div class="stat-value ${upcoming>0?'amber':''}">${upcoming}</div><div class="stat-sub">predstoji dostava</div></div>
+    <div class="stat-card"><div class="stat-label">Prekoračeni</div><div class="stat-value ${overdue>0?'red':''}">${overdue}</div><div class="stat-sub">rok istekao</div></div>`;
+}
+
+function sortBy(col){if(sortCol===col)sortDir*=-1;else{sortCol=col;sortDir=1;}renderTable();}
+function updateSortIndicators(){document.querySelectorAll('[id^="sort-"]').forEach(el=>el.textContent='');const el=document.getElementById('sort-'+sortCol);if(el)el.textContent=sortDir===1?'↑':'↓';}
+function setFilter(val,btn){filterStatus=val;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderTable();}
+document.getElementById('searchInput').addEventListener('input',function(){searchTerm=this.value;renderTable();});
+
+function startInlineEdit(e,id,field){
+  e.stopPropagation();
+  const r=data.find(x=>x.id===id);if(!r)return;
+  const cell=e.currentTarget;
+  if(field==='rok'){openCal('inline',e.currentTarget,r.rok,iso=>{r.rok=iso;saveData();renderTable();toast('Rok spremljen ✓','success');});return;}
+  let input;
+  if(field==='status'){
+    input=document.createElement('select');
+    ['Priprema','Objavljeno','U tijeku','Evaluacija','Završeno','Poništeno'].forEach(opt=>{const o=document.createElement('option');o.value=opt;o.textContent=opt;if(r.status===opt)o.selected=true;input.appendChild(o);});
+  } else {
+    input=document.createElement('input');input.type='text';
+    if(field==='vrijednost'){input.value=r.vrijednost?formatVal(r.vrijednost):'';input.style.textAlign='right';input.style.fontFamily="'IBM Plex Mono',monospace";input.placeholder='1.582.995,08 €';}
+    else input.value=r[field]||'';
+  }
+  cell.innerHTML='';cell.appendChild(input);input.focus();input.select&&input.select();
+  const save=()=>{r[field]=field==='vrijednost'?parseHRVal(input.value):input.value;saveData();renderTable();toast('Spremljeno ✓','success');};
+  input.addEventListener('blur',save);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur();}if(e.key==='Escape')renderTable();});
+}
+
+function startCustomInlineEdit(e,id,colId,type){
+  e.stopPropagation();const r=data.find(x=>x.id===id);if(!r)return;
+  const cell=e.currentTarget;
+  const input=document.createElement('input');
+  input.type=type==='date'?'date':type==='number'?'number':type==='url'?'url':'text';
+  input.value=r[colId]||'';
+  cell.innerHTML='';cell.appendChild(input);input.focus();input.select&&input.select();
+  const save=()=>{r[colId]=input.value;saveData();renderTable();toast('Spremljeno ✓','success');};
+  input.addEventListener('blur',save);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur();}if(e.key==='Escape')renderTable();});
+}
+
+function setRokDisplay(val){
+  const el=document.getElementById('f-rok-display');
+  if(val){const d=new Date(val);const pad=n=>String(n).padStart(2,'0');el.textContent=`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;el.style.color='var(--text)';el.style.fontStyle='normal';}
+  else{el.textContent='Odaberi datum i vrijeme…';el.style.color='var(--text3)';el.style.fontStyle='italic';}
+}
+
+function openAddModal(){editingId=null;clearForm();buildCustomFields(null);document.getElementById('modalTitle').textContent='Novi postupak';document.getElementById('f-status').value='Priprema';document.getElementById('modalOverlay').classList.add('active');}
+function openEditModal(id){
+  const r=data.find(x=>x.id===id);if(!r)return;editingId=id;
+  document.getElementById('modalTitle').textContent='Uredi postupak';
+  document.getElementById('f-naručitelj').value=r.naručitelj||'';
+  document.getElementById('f-naziv').value=r.naziv||'';
+  document.getElementById('f-eviBroj').value=r.eviBroj||'';
+  document.getElementById('f-vrsta').value=r.vrsta||'';
+  document.getElementById('f-vrijednost').value=r.vrijednost?formatVal(r.vrijednost):'';
+  document.getElementById('f-rok').value=r.rok?r.rok.slice(0,16):'';
+  setRokDisplay(r.rok||'');
+  document.getElementById('f-status').value=r.status||'Priprema';
+  document.getElementById('f-osoba').value=r.osoba||'';
+  document.getElementById('f-eojnLink').value=r.eojnLink||'';
+  document.getElementById('f-driveLink').value=r.driveLink||'';
+  document.getElementById('f-napomena').value=r.napomena||'';
+  buildCustomFields(r);
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('active');editingId=null;}
+function clearForm(){
+  ['naručitelj','naziv','eviBroj','vrsta','vrijednost','rok','status','osoba','eojnLink','driveLink','napomena'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});
+  setRokDisplay('');
+}
+function buildCustomFields(record){
+  const container=document.getElementById('customFieldsContainer');
+  if(!customCols.length){container.innerHTML='';return;}
+  container.innerHTML=`<div class="section-divider">Prilagođeni stupci</div><div class="form-row">`+
+    customCols.map(c=>{const v=record?record[c.id]||'':'';const it={text:'text',number:'number',date:'date',url:'url'}[c.type]||'text';return`<div class="form-group"><label>${esc(c.label)}</label><input type="${it}" id="fc-${c.id}" value="${esc(v)}"></div>`;}).join('')+`</div>`;
+}
+function saveRecord(){
+  const vals={
+    naručitelj:document.getElementById('f-naručitelj').value.trim(),
+    naziv:document.getElementById('f-naziv').value.trim(),
+    eviBroj:document.getElementById('f-eviBroj').value.trim(),
+    vrsta:document.getElementById('f-vrsta').value,
+    vrijednost:parseHRVal(document.getElementById('f-vrijednost').value),
+    rok:document.getElementById('f-rok').value,
+    status:document.getElementById('f-status').value,
+    osoba:document.getElementById('f-osoba').value.trim(),
+    eojnLink:document.getElementById('f-eojnLink').value.trim(),
+    driveLink:document.getElementById('f-driveLink').value.trim(),
+    napomena:document.getElementById('f-napomena').value.trim()
+  };
+  if(!vals.naručitelj&&!vals.naziv){toast('Unesite naručitelja ili naziv postupka','error');return;}
+  customCols.forEach(c=>{const el=document.getElementById('fc-'+c.id);if(el)vals[c.id]=el.value.trim();});
+  if(editingId){const r=data.find(x=>x.id===editingId);if(r)Object.assign(r,vals);}else data.unshift({id:uid(),...vals});
+  saveData();closeModal();renderTable();toast(editingId?'Postupak ažuriran ✓':'Novi postupak dodan ✓','success');
+}
+
+function openColsModal(){renderColList();document.getElementById('nc-label').value='';document.getElementById('nc-type').value='text';document.getElementById('colsModalOverlay').classList.add('active');}
+function closeColsModal(){document.getElementById('colsModalOverlay').classList.remove('active');renderTable();}
+function renderColList(){
+  const list=document.getElementById('colList');
+  const eyeOn=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const eyeOff=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+  const delIcon=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+  const allCols=colOrder.map(id=>{
+    const fd=FIXED_COLS[id],cd=customCols.find(c=>c.id===id);
+    if(!fd&&!cd)return null;
+    return{id,label:fd?fd.label:cd.label,typeHint:fd?'Fiksni stupac':typeLabel(cd.type),isCustom:!!cd};
+  }).filter(Boolean);
+  if(!allCols.length){list.innerHTML='<div class="empty-cols">Nema stupaca.</div>';return;}
+  list.innerHTML=allCols.map(col=>{
+    const hidden=hiddenCols.has(col.id);
+    const eyeBtn=`<button class="col-item-toggle${hidden?'':' active'}" onclick="toggleColVisibility('${col.id}')" title="${hidden?'Prikaži':'Sakrij'} stupac">${hidden?eyeOff:eyeOn}</button>`;
+    const delBtn=col.isCustom?`<button class="col-item-del" onclick="deleteCustomCol('${col.id}')" title="Trajno obriši">${delIcon}</button>`:'';
+    return`<div class="col-item${hidden?' hidden-col':''}"><div class="col-item-info"><div class="col-item-name">${esc(col.label)}</div><div class="col-item-type">${col.typeHint}${hidden?' · skriveno':''}</div></div><div class="col-item-btns">${eyeBtn}${delBtn}</div></div>`;
+  }).join('');
+}
+function toggleColVisibility(colId){
+  if(hiddenCols.has(colId))hiddenCols.delete(colId);else hiddenCols.add(colId);
+  saveHiddenCols();renderColList();
+}
+function addCustomCol(){
+  const label=document.getElementById('nc-label').value.trim(),type=document.getElementById('nc-type').value;
+  if(!label){toast('Unesite naziv stupca','error');return;}
+  if(customCols.find(c=>c.label.toLowerCase()===label.toLowerCase())){toast('Stupac već postoji','error');return;}
+  const id='col_'+uid();customCols.push({id,label,type});colOrder.push(id);
+  saveCols();saveColOrder();document.getElementById('nc-label').value='';renderColList();toast('Stupac dodan ✓','success');
+}
+function deleteCustomCol(id,e){
+  if(e)e.stopPropagation();
+  const col=customCols.find(c=>c.id===id);const label=col?col.label:'stupac';
+  showConfirm('Uklanjanje stupca','"'+label+'" i svi podaci bit će trajno uklonjeni.',()=>{
+    customCols=customCols.filter(c=>c.id!==id);colOrder=colOrder.filter(cid=>cid!==id);
+    hiddenCols.delete(id);
+    data.forEach(r=>delete r[id]);saveCols();saveColOrder();saveHiddenCols();saveData();renderColList();toast('Stupac uklonjen','success');
+  });
+}
+
+// CALENDAR
+const HR_MONTHS=['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'];
+let calYear,calMonth,calSelDate,calMode=null,calInlineCallback=null;
+function openCal(mode,anchorEl,currentVal,callback){
+  calMode=mode;calInlineCallback=callback||null;
+  const now=new Date();let initDate=currentVal?new Date(currentVal):now;
+  if(isNaN(initDate))initDate=now;
+  calSelDate=currentVal?new Date(currentVal):null;
+  calYear=initDate.getFullYear();calMonth=initDate.getMonth();
+  document.getElementById('calHour').value=calSelDate?String(calSelDate.getHours()).padStart(2,'0'):'12';
+  document.getElementById('calMin').value=calSelDate?String(calSelDate.getMinutes()).padStart(2,'0'):'00';
+  renderCal();
+  const popup=document.getElementById('calPopup');popup.style.display='block';popup.style.transform='';
+  if(anchorEl){const rect=anchorEl.getBoundingClientRect();let top=rect.bottom+6,left=rect.left;if(top+340>window.innerHeight)top=rect.top-340;if(left+280>window.innerWidth)left=window.innerWidth-292;popup.style.top=top+'px';popup.style.left=left+'px';}
+  else{popup.style.top='50%';popup.style.left='50%';popup.style.transform='translate(-50%,-50%)';}
+  document.getElementById('calOverlay').classList.add('active');
+}
+function closeCal(){document.getElementById('calOverlay').classList.remove('active');document.getElementById('calPopup').style.display='none';document.getElementById('calPopup').style.transform='';calMode=null;calInlineCallback=null;}
+function renderCal(){
+  document.getElementById('calTitle').textContent=HR_MONTHS[calMonth]+' '+calYear;
+  const days=document.getElementById('calDays');
+  const today=new Date();today.setHours(0,0,0,0);
+  const firstDay=new Date(calYear,calMonth,1);
+  let startDow=firstDay.getDay();startDow=startDow===0?6:startDow-1;
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const daysInPrev=new Date(calYear,calMonth,0).getDate();
+  let html='';
+  for(let i=startDow-1;i>=0;i--){const d=daysInPrev-i;html+=`<button class="cal-day other-month" data-y="${calYear}" data-m="${calMonth-1}" data-d="${d}">${d}</button>`;}
+  for(let d=1;d<=daysInMonth;d++){
+    const dt=new Date(calYear,calMonth,d);dt.setHours(0,0,0,0);
+    const isSel=calSelDate&&calSelDate.getFullYear()===calYear&&calSelDate.getMonth()===calMonth&&calSelDate.getDate()===d;
+    const isToday=dt.getTime()===today.getTime();
+    html+=`<button class="cal-day${isSel?' selected':''}${isToday&&!isSel?' today':''}" data-y="${calYear}" data-m="${calMonth}" data-d="${d}">${d}</button>`;
+  }
+  const remaining=(startDow+daysInMonth)%7===0?0:7-(startDow+daysInMonth)%7;
+  for(let d=1;d<=remaining;d++)html+=`<button class="cal-day other-month" data-y="${calYear}" data-m="${calMonth+1}" data-d="${d}">${d}</button>`;
+  days.innerHTML=html;
+  days.querySelectorAll('.cal-day').forEach(btn=>btn.addEventListener('click',()=>{
+    const nd=new Date(+btn.dataset.y,+btn.dataset.m,+btn.dataset.d);
+    calYear=nd.getFullYear();calMonth=nd.getMonth();
+    if(!calSelDate)calSelDate=new Date();
+    calSelDate.setFullYear(nd.getFullYear());calSelDate.setMonth(nd.getMonth());calSelDate.setDate(nd.getDate());
+    renderCal();
+  }));
+}
+function calSetToday(){const t=new Date();calYear=t.getFullYear();calMonth=t.getMonth();calSelDate=new Date(t.getFullYear(),t.getMonth(),t.getDate());document.getElementById('calHour').value=String(t.getHours()).padStart(2,'0');document.getElementById('calMin').value=String(t.getMinutes()).padStart(2,'0');renderCal();}
+function calClear(){calSelDate=null;if(calMode==='modal'){document.getElementById('f-rok').value='';setRokDisplay('');}else if(calInlineCallback)calInlineCallback('');closeCal();}
+function calConfirm(){
+  if(!calSelDate){toast('Odaberi datum na kalendaru','error');return;}
+  const h=Math.min(23,Math.max(0,parseInt(document.getElementById('calHour').value)||0));
+  const m=Math.min(59,Math.max(0,parseInt(document.getElementById('calMin').value)||0));
+  calSelDate.setHours(h,m,0,0);
+  const pad=n=>String(n).padStart(2,'0');
+  const iso=`${calSelDate.getFullYear()}-${pad(calSelDate.getMonth()+1)}-${pad(calSelDate.getDate())}T${pad(h)}:${pad(m)}`;
+  if(calMode==='modal'){document.getElementById('f-rok').value=iso;setRokDisplay(iso);}
+  else if(calInlineCallback)calInlineCallback(iso);
+  closeCal();
+}
+document.getElementById('calPrev').addEventListener('click',()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCal();});
+document.getElementById('calNext').addEventListener('click',()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCal();});
+document.getElementById('calPrevYear').addEventListener('click',()=>{calYear--;renderCal();});
+document.getElementById('calNextYear').addEventListener('click',()=>{calYear++;renderCal();});
+document.getElementById('calOverlay').addEventListener('click',closeCal);
+
+// CONFIRM
+let _confirmCallback=null;
+function showConfirm(msg,sub,onOk){document.getElementById('confirmMsg').textContent=msg;document.getElementById('confirmSub').textContent=sub||'';_confirmCallback=onOk;document.getElementById('confirmOverlay').classList.add('active');document.getElementById('confirmOkBtn').focus();}
+function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('active');_confirmCallback=null;}
+document.getElementById('confirmOkBtn').addEventListener('click',function(){if(_confirmCallback)_confirmCallback();closeConfirm();});
+document.getElementById('confirmOverlay').addEventListener('click',function(e){if(e.target===this)closeConfirm();});
+
+function deleteRecord(id){const r=data.find(x=>x.id===id);const name=r?(r.naručitelj||r.naziv||'ovaj zapis'):'ovaj zapis';showConfirm('Brisanje zapisa','"'+name+'" bit će trajno obrisan.',()=>{data=data.filter(x=>x.id!==id);saveData();renderTable();toast('Zapis obrisan','success');});}
+function duplicateRecord(id){const r=data.find(x=>x.id===id);if(!r)return;const copy={...r,id:uid(),status:'Priprema',naziv:r.naziv+' (kopija)'};const idx=data.findIndex(x=>x.id===id);data.splice(idx+1,0,copy);saveData();renderTable();toast('Postupak dupliciran ✓','success');}
+
+function exportCSV(){
+  const rows=getFiltered();
+  const headers=['Naručitelj','Naziv postupka','Evi. broj','Vrsta','Vrijednost (EUR)','Rok dostave','Status','Nadležna osoba','EOJN link','Drive link','Napomena',...customCols.map(c=>c.label)];
+  const csvRows=[headers.join(';')];
+  rows.forEach(r=>{
+    const base=[r.naručitelj,r.naziv,r.eviBroj,r.vrsta,r.vrijednost,r.rok?formatDate(r.rok,true):'',r.status,r.osoba,r.eojnLink,r.driveLink,r.napomena];
+    csvRows.push([...base,...customCols.map(c=>r[c.id]||'')].map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(';'));
+  });
+  const blob=new Blob(['\uFEFF'+csvRows.join('\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Praćenje_Nabave_'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);toast('CSV izvezen ✓','success');
+}
+
+function toast(msg,type='success'){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show '+type;setTimeout(()=>el.className='toast',2500);}
+
+document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.getElementById('colsModalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeColsModal();});
+document.getElementById('nc-label').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCustomCol();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeColsModal();closeConfirm();closeCal();}if((e.ctrlKey||e.metaKey)&&e.key==='n'){e.preventDefault();openAddModal();}});
+
+loadData();loadColOrder();loadHiddenCols();renderTable();
+</script>
+</body>
+</html>
